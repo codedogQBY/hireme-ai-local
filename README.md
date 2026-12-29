@@ -20,6 +20,12 @@
 
 详细功能、目录结构和限制见 [`electron-app/README.md`](electron-app/README.md)。
 
+## 仓库目录
+
+- `electron-app/`：0.4.0 可读 Electron + React + TypeScript 重写工程。
+- `app/`：原 0.3.64 本地版源码包，保留在主分支，用于对应现有 Release DMG。
+- `tools/`、`SHA256SUMS`：0.3.64 源码包的提取/反混淆脚本与校验值。
+
 ## 构建运行
 
 需要 **Node.js 22+**（Electron 40 的安装要求）。
@@ -38,7 +44,7 @@ npm start
 
 [v0.3.64-local](https://github.com/codedogQBY/hireme-ai-local/releases/tag/v0.3.64-local) 中的 `HireMe-AI-0.3.64-local-arm64.dmg` 是此前基于 0.3.64 构建产物制作的 Apple Silicon 安装包，**尚未由当前 0.4.0 源码重新打包**。
 
-旧的 0.3.64 本地版源码保留在 Git 标签 `v0.3.64-local`，主分支不再包含反混淆后的构建级代码。
+旧的 0.3.64 本地版源码同时保留在主分支 `app/` 和 Git 标签 `v0.3.64-local` 中。
 
 ## 验证状态
 

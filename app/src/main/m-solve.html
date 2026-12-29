@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HireMe · Solve</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        background: #0a0a1a;
+        color: #e0e0e0;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 12px 16px;
+        background: rgba(10, 10, 26, 0.95);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .title {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 15px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .badge {
+        flex: none;
+        white-space: nowrap;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 99px;
+        font-weight: 600;
+      }
+      .b-on {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+      }
+      .b-off {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+      }
+      main {
+        padding: 12px 16px 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .img-wrap {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .img-wrap img {
+        width: 100%;
+        display: block;
+      }
+      .bottom-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(10, 10, 26, 0.95);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        flex: 1;
+        padding: 10px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        color: #fff;
+      }
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .btn-accent {
+        background: linear-gradient(135deg, #f97316, #f59e0b);
+        color: #fff;
+      }
+      .btn:active {
+        opacity: 0.7;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .chips::-webkit-scrollbar {
+        display: none;
+      }
+      .chip {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 6px 10px;
+        font-size: 11px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 99px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .chip:active {
+        opacity: 0.6;
+      }
+      .chip .x {
+        opacity: 0.4;
+        font-size: 13px;
+        line-height: 1;
+        padding: 0 2px;
+      }
+      .chip .x:hover {
+        opacity: 1;
+        color: #f87171;
+      }
+      .chip-add {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 6px 10px;
+        font-size: 11px;
+        background: rgba(59, 130, 246, 0.1);
+        color: #60a5fa;
+        border: 1px dashed rgba(59, 130, 246, 0.3);
+        border-radius: 99px;
+        cursor: pointer;
+      }
+      .input-wrap {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      textarea {
+        background: transparent;
+        border: none;
+        color: #e2e8f0;
+        font-size: 16px;
+        resize: none;
+        outline: none;
+        padding: 6px;
+        font-family: inherit;
+        width: 100%;
+      }
+      .send {
+        align-self: flex-end;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #3b82f6;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .send:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .feed {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card {
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 12px;
+        font-size: calc(13px * var(--ts, 1));
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .card.current {
+        border-color: rgba(96, 165, 250, 0.3);
+        background: rgba(59, 130, 246, 0.08);
+      }
+      .card.old {
+        opacity: 0.55;
+      }
+      .card .q {
+        font-size: calc(11px * var(--ts, 1));
+        color: #60a5fa;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      .transcript {
+        font-size: calc(12px * var(--ts, 1));
+        color: #64748b;
+        padding: 6px 10px;
+        border-left: 2px solid rgba(255, 255, 255, 0.1);
+        margin: 2px 0;
+      }
+      /* F-103 「只看答案」: the interviewer's lines hidden (also the ones already shown), answers only */
+      .feed.answers-only .transcript {
+        display: none;
+      }
+      .hdr-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toggle {
+        flex: none;
+        white-space: nowrap;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 99px;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+      }
+      .toggle.on {
+        background: rgba(96, 165, 250, 0.15);
+        border-color: rgba(96, 165, 250, 0.35);
+        color: #93c5fd;
+      }
+      /* 0.3.61 A- / A+: 44 px to tap; --ts scales the text of the feed (applyTextSize). In the bottom bar: the header has no room
+   for them on a phone, title and connection badge fill it at 360 px */
+      .size-btn {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        font-size: 16px;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        background: transparent;
+        color: #cbd5e1;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .size-btn:active {
+        opacity: 0.6;
+      }
+      .size-btn:disabled {
+        opacity: 0.3;
+      }
+      .err {
+        color: #f87171;
+        font-size: 12px;
+      }
+      .tip {
+        color: #64748b;
+        font-size: 11px;
+        text-align: center;
+        padding: 6px;
+      }
+      .cursor::after {
+        content: "▌";
+        color: #60a5fa;
+        animation: blink 0.8s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="title">HireMe · Solve</span>
+      <span class="hdr-right">
+        <button
+          id="answers-only"
+          class="toggle"
+          type="button"
+          aria-pressed="false"
+        >
+          只看答案
+        </button>
+        <span id="status" class="badge b-off">未连接</span>
+      </span>
+    </header>
+    <main>
+      <div id="img-wrap" class="img-wrap" style="display: none">
+        <img id="img" alt="screenshot" />
+      </div>
+      <div id="err"></div>
+      <div id="feed" class="feed"></div>
+      <div class="tip">本地直连 · 同 WiFi 低延迟</div>
+    </main>
+    <div class="bottom-bar">
+      <div class="actions">
+        <button id="solve-btn" class="btn btn-primary">📸 截屏+回答</button>
+        <button id="debug-btn" class="btn btn-secondary">🐛 找 Bug</button>
+      </div>
+      <div class="actions">
+        <button id="answer-now-btn" class="btn btn-accent">
+          ⚡ 立即回答（语音）
+        </button>
+        <button
+          id="text-smaller"
+          class="size-btn"
+          type="button"
+          aria-label="缩小文字 / Smaller text"
+        >
+          A−
+        </button>
+        <button
+          id="text-larger"
+          class="size-btn"
+          type="button"
+          aria-label="放大文字 / Larger text"
+        >
+          A+
+        </button>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div class="input-wrap">
+        <textarea
+          id="prompt"
+          rows="2"
+          placeholder="输入提示词，引导 AI（可选）"
+        ></textarea>
+        <button id="send" class="send">发送</button>
+      </div>
+    </div>
+    <script>
+      var DEFAULT_TEMPLATES = [
+        "解耦输入输出",
+        "先给思路不要代码",
+        "给暴力解不要最优解",
+        "用 Python",
+        "只讲时间复杂度",
+        "再细化一下",
+      ];
+      var CUSTOM_KEY = "hireme-custom-templates";
+      function getCustom() {
+        try {
+          return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]");
+        } catch (_) {
+          return [];
+        }
+      }
+      function setCustom(arr) {
+        try {
+          localStorage.setItem(CUSTOM_KEY, JSON.stringify(arr));
+        } catch (_) {}
+      }
+
+      var frag = new URLSearchParams(location.hash.replace(/^#/, ""));
+      var sid = frag.get("sid") || "";
+      var tok = frag.get("t") || "";
+      var ws = null;
+      var reconnectTries = 0; // 8/26 连续重连失败计数,连上重置;满 6 次判会话失效停重连
+      var lastMsg = Date.now(); // 9/3 最近一次收到消息的时间,用于"假死"检测(WS 看着还连着但不收数据)
+      var reconnectTimer = null; // 9/3 存重连定时器,connect 开头清一次,防多处触发重连造成重复连接
+      var desktopOnline = false;
+      var currentImgUrl = null;
+      var currentCard = null;
+
+      var $status = document.getElementById("status");
+      var $img = document.getElementById("img");
+      var $imgWrap = document.getElementById("img-wrap");
+      var $prompt = document.getElementById("prompt");
+      var $send = document.getElementById("send");
+      var $err = document.getElementById("err");
+      var $feed = document.getElementById("feed");
+
+      // F-103 「只看答案」 on this phone (kept in its localStorage): hides the 🎙 interviewer lines, shown or still to come
+      var ANSWERS_ONLY_KEY = "hireme-answers-only";
+      var $answersOnly = document.getElementById("answers-only");
+      var answersOnly = false;
+      try {
+        answersOnly = localStorage.getItem(ANSWERS_ONLY_KEY) === "1";
+      } catch (_) {}
+      function applyAnswersOnly() {
+        $feed.classList.toggle("answers-only", answersOnly);
+        $answersOnly.classList.toggle("on", answersOnly);
+        $answersOnly.setAttribute(
+          "aria-pressed",
+          answersOnly ? "true" : "false",
+        );
+      }
+      $answersOnly.onclick = function () {
+        answersOnly = !answersOnly;
+        try {
+          localStorage.setItem(ANSWERS_ONLY_KEY, answersOnly ? "1" : "0");
+        } catch (_) {}
+        applyAnswersOnly();
+      };
+      applyAnswersOnly();
+
+      // 0.3.61 A- / A+: the text size of the answers on this phone (kept in its localStorage, one key for both phone pages)
+      var TEXT_SIZE_KEY = "hireme-text-size";
+      var TEXT_SIZES = [0.9, 1, 1.2, 1.45, 1.75, 2.1];
+      var textSize = 1; // the page as it was
+      try {
+        var savedSize = localStorage.getItem(TEXT_SIZE_KEY);
+        if (/^[0-5]$/.test(savedSize || "")) textSize = Number(savedSize);
+      } catch (_) {}
+      function applyTextSize() {
+        document.documentElement.style.setProperty(
+          "--ts",
+          String(TEXT_SIZES[textSize]),
+        );
+        document.getElementById("text-smaller").disabled = textSize === 0;
+        document.getElementById("text-larger").disabled =
+          textSize === TEXT_SIZES.length - 1;
+      }
+      function stepTextSize(by) {
+        var atEnd = nearBottom(); // reading the newest answer: stay there
+        textSize = Math.min(TEXT_SIZES.length - 1, Math.max(0, textSize + by));
+        try {
+          localStorage.setItem(TEXT_SIZE_KEY, String(textSize));
+        } catch (_) {}
+        applyTextSize();
+        if (atEnd) window.scrollTo(0, document.body.scrollHeight);
+      }
+      document.getElementById("text-smaller").onclick = function () {
+        stepTextSize(-1);
+      };
+      document.getElementById("text-larger").onclick = function () {
+        stepTextSize(1);
+      };
+      applyTextSize();
+
+      var $chips = document.getElementById("chips");
+      function renderChips() {
+        $chips.innerHTML = "";
+        DEFAULT_TEMPLATES.forEach(function (t) {
+          var b = document.createElement("button");
+          b.className = "chip";
+          b.textContent = t;
+          b.onclick = function () {
+            sendText(t);
+          };
+          $chips.appendChild(b);
+        });
+        getCustom().forEach(function (t, i) {
+          var b = document.createElement("span");
+          b.className = "chip";
+          var label = document.createElement("span");
+          label.textContent = t;
+          label.onclick = function () {
+            sendText(t);
+          };
+          label.style.cursor = "pointer";
+          b.appendChild(label);
+          var x = document.createElement("span");
+          x.className = "x";
+          x.textContent = "×";
+          x.onclick = function (e) {
+            e.stopPropagation();
+            var arr = getCustom();
+            arr.splice(i, 1);
+            setCustom(arr);
+            renderChips();
+          };
+          b.appendChild(x);
+          $chips.appendChild(b);
+        });
+        var addBtn = document.createElement("button");
+        addBtn.className = "chip-add";
+        addBtn.textContent = "+ 自定义";
+        addBtn.onclick = function () {
+          var t = window.prompt("添加自定义提示词（一次一个）");
+          if (t && t.trim()) {
+            var arr = getCustom();
+            arr.push(t.trim());
+            setCustom(arr);
+            renderChips();
+          }
+        };
+        $chips.appendChild(addBtn);
+      }
+      renderChips();
+
+      function nearBottom() {
+        return (
+          window.innerHeight + window.scrollY >=
+          document.body.scrollHeight - 200
+        );
+      }
+      function scrollToBottom(instant) {
+        if (!nearBottom()) return; // 用户手动滚上去了就别拽回来
+        requestAnimationFrame(function () {
+          window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: instant ? "auto" : "smooth",
+          });
+        });
+      }
+
+      function startNewCard(question) {
+        var oldCurrent = $feed.querySelector(".card.current");
+        if (oldCurrent) {
+          oldCurrent.classList.remove("current", "cursor");
+          oldCurrent.classList.add("old");
+        }
+        var card = document.createElement("div");
+        card.className = "card current cursor";
+        if (question) {
+          var q = document.createElement("div");
+          q.className = "q";
+          q.textContent = "🤖 " + question;
+          card.appendChild(q);
+        }
+        var body = document.createElement("div");
+        body.className = "body";
+        card.appendChild(body);
+        $feed.appendChild(card);
+        currentCard = card;
+        scrollToBottom();
+      }
+
+      function addTranscript(text) {
+        var t = document.createElement("div");
+        t.className = "transcript";
+        t.textContent = "🎙 " + text;
+        $feed.appendChild(t);
+        scrollToBottom();
+      }
+
+      function sendText(text) {
+        if (!text) return;
+        if (send({ type: "prompt", text: text })) {
+          setErr(desktopOnline ? "" : "电脑未在线，已尝试发送");
+        }
+      }
+
+      function setStatus(on, desktop) {
+        $status.className = "badge " + (on ? "b-on" : "b-off");
+        $status.textContent = on
+          ? desktop
+            ? "本地直连 · 电脑在线"
+            : "本地直连"
+          : "未连接";
+      }
+      function setErr(msg) {
+        $err.innerHTML = msg ? '<div class="err">' + msg + "</div>" : "";
+      }
+
+      function connect() {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        } // 清掉待触发的重连,避免重复连接
+        if (
+          ws &&
+          (ws.readyState === WebSocket.OPEN ||
+            ws.readyState === WebSocket.CONNECTING)
+        )
+          return; // 已连/正在连,别重复
+        if (!sid || !tok) {
+          setErr("会话参数缺失");
+          return;
+        }
+        var wsUrl =
+          (location.protocol === "https:" ? "wss:" : "ws:") +
+          "//" +
+          location.host +
+          "/relay?sid=" +
+          encodeURIComponent(sid) +
+          "&t=" +
+          encodeURIComponent(tok) +
+          "&role=phone";
+        try {
+          ws = new WebSocket(wsUrl);
+        } catch (e) {
+          setErr("连接失败");
+          return;
+        }
+        ws.binaryType = "arraybuffer";
+        ws.addEventListener("open", function () {
+          reconnectTries = 0;
+          lastMsg = Date.now();
+          setStatus(true, desktopOnline);
+          setErr("");
+        });
+        ws.addEventListener("close", function () {
+          setStatus(false, false);
+          // 8/26 服务端对失效会话回 410(浏览器 WS 读不到状态码)。用"连续失败上限"兜底:
+          // 连上会重置计数;连续 6 次都没连上 = 会话已失效,停止重连并提示重新扫码,
+          // 不再像以前每 2s 无限重连(单会话曾重连两万多次,把服务端刷爆)。
+          reconnectTries++;
+          if (reconnectTries >= 6) {
+            setErr("会话已失效,请在电脑上重新点开「手机同步」、扫新的二维码");
+            return;
+          }
+          reconnectTimer = setTimeout(
+            connect,
+            Math.min(2000 * reconnectTries, 15000),
+          );
+        });
+        ws.addEventListener("error", function () {});
+        ws.addEventListener("message", function (e) {
+          lastMsg = Date.now();
+          if (typeof e.data === "string") handleText(e.data);
+          else handleBinary(e.data);
+        });
+      }
+
+      function handleBinary(data) {
+        var blob =
+          data instanceof Blob
+            ? data
+            : new Blob([data], { type: "image/jpeg" });
+        var url = URL.createObjectURL(blob);
+        if (currentImgUrl) {
+          try {
+            URL.revokeObjectURL(currentImgUrl);
+          } catch (_) {}
+        }
+        currentImgUrl = url;
+        $img.src = url;
+        $imgWrap.style.display = "block";
+      }
+
+      function handleText(raw) {
+        var msg;
+        try {
+          msg = JSON.parse(raw);
+        } catch (_) {
+          return;
+        }
+        switch (msg.type) {
+          case "peer_joined":
+            if (msg.role === "desktop") {
+              desktopOnline = true;
+              setStatus(true, true);
+            }
+            break;
+          case "peer_left":
+            if (msg.role === "desktop") {
+              desktopOnline = false;
+              setStatus(true, false);
+            }
+            break;
+          case "answer_start":
+            if (msg.replace) {
+              var last = $feed.querySelectorAll(".card");
+              if (last.length > 0) last[last.length - 1].remove();
+            }
+            startNewCard(msg.question || "");
+            setErr("");
+            break;
+          case "answer_chunk":
+            if (!currentCard || !currentCard.classList.contains("current"))
+              startNewCard("");
+            var body = currentCard.querySelector(".body");
+            if (body) {
+              body.textContent += msg.text || "";
+              scrollToBottom(true);
+            }
+            break;
+          case "answer_done":
+            if (currentCard) currentCard.classList.remove("cursor");
+            break;
+          case "answer_error":
+            if (currentCard) currentCard.classList.remove("cursor");
+            setErr("AI 出错：" + (msg.message || ""));
+            break;
+          case "transcript":
+            if (msg.isFinal && msg.text) addTranscript(msg.text);
+            break;
+          case "scroll":
+            // 5/22 双机位:桌面端 Cmd+↑/↓ 远程控制手机滚动一页 (手机放远够不到)
+            var dy = Math.round(window.innerHeight * 0.8);
+            window.scrollBy({
+              top: msg.direction === "down" ? dy : -dy,
+              behavior: "smooth",
+            });
+            break;
+        }
+      }
+
+      function send(obj) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          setErr("连接还没建立，等一秒再试");
+          return false;
+        }
+        try {
+          ws.send(JSON.stringify(obj));
+          return true;
+        } catch (_) {
+          setErr("发送失败");
+          return false;
+        }
+      }
+
+      document.getElementById("solve-btn").onclick = function () {
+        if (send({ type: "trigger", mode: "solve" }))
+          setErr(desktopOnline ? "" : "电脑未在线，已尝试触发");
+      };
+      document.getElementById("debug-btn").onclick = function () {
+        if (send({ type: "trigger", mode: "debug" }))
+          setErr(desktopOnline ? "" : "电脑未在线，已尝试触发");
+      };
+      document.getElementById("answer-now-btn").onclick = function () {
+        if (send({ type: "answer_now" }))
+          setErr(desktopOnline ? "" : "电脑未在线，已尝试触发");
+      };
+      $send.onclick = function () {
+        var t = ($prompt.value || "").trim();
+        if (!t) return;
+        sendText(t);
+        $prompt.value = "";
+      };
+      $prompt.addEventListener("keydown", function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          $send.click();
+        }
+      });
+
+      connect();
+
+      // 9/3 断线自愈:原来只在 WS 触发 close 时重连,但手机锁屏/切后台/移动网络 NAT 超时会让连接"假死"
+      //（看着还 OPEN、其实不再收数据),close 不一定触发 → 手机几分钟后就不更新了(电脑那条是独立连接,照常)。
+      // ① 回到前台(visibilitychange)立即检查、断了就重连;② 每 15s 检查:OPEN 但 >90s 没收到任何消息 = 假死,
+      //    强制关掉触发重连;CLOSED 则直接重连(把连续失败计数清零,让之前触顶停掉的重连能恢复)。
+      function ensureConnected() {
+        if (document.visibilityState !== "visible") return;
+        var st = ws ? ws.readyState : 3;
+        if (st === WebSocket.OPEN) {
+          if (Date.now() - lastMsg > 90000) {
+            lastMsg = Date.now();
+            try {
+              ws.close();
+            } catch (_) {}
+          } // 假死 → 关掉,close 处理器会重连
+          return;
+        }
+        if (st === WebSocket.CONNECTING) return; // 正在连,别插队
+        reconnectTries = 0; // 回到前台/发现断开:清零上限计数再连
+        connect();
+      }
+      document.addEventListener("visibilitychange", ensureConnected);
+      setInterval(ensureConnected, 15000);
+    </script>
+  </body>
+</html>
