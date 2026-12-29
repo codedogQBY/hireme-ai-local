@@ -3,7 +3,7 @@ node_modules/
 build/
 logs/
 original-dist/
-scripts/
+/scripts/
 *.dmg
 *.log
 .env

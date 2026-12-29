@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HireMe AI - 面试助手</title>
+    <script>
+      // Theme before the first paint, in every window (main, #/overlay, #/notes, #/opacity-preview): no flash of the
+      // wrong colors. Mirrors resolveTheme in src/main/theme-core.ts (a module cannot run this early);
+      // test/overlay-theme.test.cjs runs this script against that rule for every input. utils/theme.ts takes over at
+      // startup (live changes). Overlay-type windows: data-window="overlay" makes the page transparent (index.css) and
+      // they take 「浮窗配色」 'hireme-overlay-theme' (follow | light | dark) over the app theme 'hireme-theme'.
+      // 「界面风格」 'hireme-ui-style': 'classic' sets data-ui="classic" (the 旧版界面 tokens in index.css, every window);
+      // missing / unknown = the new look, no attribute (parseUiStyle).
+      (function () {
+        var root = document.documentElement
+        var hash = window.location.hash
+        var overlayWin = hash === '#/overlay' || hash === '#/notes' || hash === '#/opacity-preview'
+        if (overlayWin) root.setAttribute('data-window', 'overlay')
+        var pref = null
+        var overlayPref = null
+        var uiStyle = null
+        var systemLight = false
+        try {
+          pref = localStorage.getItem('hireme-theme')
+          overlayPref = localStorage.getItem('hireme-overlay-theme')
+          uiStyle = localStorage.getItem('hireme-ui-style')
+        } catch (e) {}
+        if (uiStyle === 'classic') root.setAttribute('data-ui', 'classic')
+        try { systemLight = window.matchMedia('(prefers-color-scheme: light)').matches } catch (e) {}
+        if (overlayWin && (overlayPref === 'light' || overlayPref === 'dark')) pref = overlayPref
+        else if (overlayWin && uiStyle === 'classic') pref = 'dark'
+        var light = pref === 'light' || (pref === 'system' && systemLight)
+        root.classList.toggle('dark', !light) // missing / unknown = dark, as always
+      })()
+    </script>
+    <script type="module" crossorigin src="./assets/app.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/capture-host-core-KRIbOHrs.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BLKNdR5B.css">
+  </head>
+  <body class="bg-canvas text-ink">
+    <div id="root"></div>
+  </body>
+</html>

@@ -90,6 +90,7 @@
 │   │   ├── preload/        # contextBridge / IPC
 │   │   └── renderer/       # React 主界面与本地解析库（pdfjs、mammoth 等）
 │   └── src/main/           # 截图解题 / 手机端静态页面
+├── electron-app/           # 还原出的标准 Electron 工程（src/main + src/preload + src/renderer + 构建脚本）
 ├── tools/                  # ASAR 提取与反混淆参考脚本
 ├── SHA256SUMS              # app/ 下文件校验值
 └── README.md
@@ -98,6 +99,7 @@
 ## 说明与限制
 
 - 本仓库中的 `app/` 是从官方 0.3.64 构建产物（`app.asar`）解包、反混淆、格式化后修改得到的**构建级代码**，不是原始 TypeScript / TSX 工程，也没有 source map，变量名仍有 `_0x…` 形态。
+- `electron-app/` 是借助 `reverse-engineer-anything`（REA）+ Wakaru 恢复并重新工程化的标准 Electron 项目：主进程拆分为入口 + 161 个 chunks，渲染层拆分为入口 + 19 个 chunks + 原懒加载 chunk，`npm run build` 会生成 `dist/`；已实际装回 Electron 40.10.3 外壳并验证启动、自定义 API 连接与热词扩展通过。详见 `electron-app/README.md`。由于原始 source map 不存在，变量名与组件名未完全还原为原始工程命名。
 - 仓库不包含 `node_modules`、Electron 运行时、原生二进制（`audiotee`、说话人模型、sherpa-onnx 等）与原始 `.app` 资源；要生成可运行安装包，需要以官方 0.3.64 应用包为基础替换 `app.asar`，并同时重算 `ElectronAsarIntegrity` 后再签名。
 - 本次发布的 DMG 为 arm64 版本，ad-hoc 签名未做 Apple 公证；DMG 内使用的 `app.asar` 头部哈希为 `578d0132f3039d25379f3f03e6bbf1fbedb9b7337ce5ab6571f3c60b858194eb`。
 - 本地版测试覆盖了免登录启动、自定义 API 连接与热词扩展、未配置时的不回退、本地存储读写、本机 ASR 模型下载；真实面试收音链路需要在目标 Mac 上授予系统音频 / 麦克风权限后使用。
