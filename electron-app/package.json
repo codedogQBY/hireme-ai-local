@@ -1,39 +1,36 @@
 {
   "name": "hireme-ai-local",
   "productName": "HireMe AI Local",
-  "version": "0.3.64",
+  "version": "0.4.0",
   "private": true,
-  "description": "HireMe AI Local — 免账号本地版：自定义 OpenAI 兼容 AI + 本地语音识别",
+  "type": "module",
+  "description": "免账号、可自定义 AI 的本地面试助手（可读源码版）",
   "main": "dist/main/index.js",
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",
-    "dev": "npm run start"
+    "dev": "npm run start",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.78.0",
-    "@deepgram/sdk": "^4.11.3",
-    "@types/ws": "^8.18.1",
     "audiotee": "^0.0.7",
-    "docx": "^9.5.1",
-    "dotenv": "^17.2.4",
-    "electron-updater": "^6.3.0",
-    "file-saver": "^2.0.5",
-    "koffi": "^2.15.2",
+    "lucide-react": "^0.468.0",
     "mammoth": "^1.11.0",
     "native-audio-node": "^0.3.5",
-    "node-fetch": "^2.7.0",
-    "onnxruntime-web": "1.24.3",
-    "openai": "^6.18.0",
     "pdfjs-dist": "^5.5.207",
-    "qrcode.react": "^4.2.0",
-    "sherpa-onnx-node": "2.0.3",
-    "socks-proxy-agent": "^7.0.0",
-    "https-proxy-agent": "^7.0.6",
-    "ws": "^8.23.4"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sherpa-onnx-node": "2.0.3"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
     "electron": "40.10.3",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
