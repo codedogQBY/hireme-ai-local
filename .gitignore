@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+build/
+logs/
+original-dist/
+scripts/
+*.dmg
+*.log
+.env
+.env.*
